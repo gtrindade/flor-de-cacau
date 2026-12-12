@@ -116,6 +116,27 @@ test('delivery message accepts an already formatted CEP and omits blank optional
   assert.match(message, /CEP: 34590-290/);
   assert.doesNotMatch(message, /Complemento:|Ponto de referência:|undefined/);
 });
+test('delivery message omits missing, empty or whitespace-only CEP and keeps the address', () => {
+  for (const postalCode of [undefined, '', '   ']) {
+    const message = buildWhatsAppMessage({
+      productName: 'Arranjo',
+      sku: 'FC-002',
+      priceCents: 9900,
+      delivery: 'delivery',
+      postalCode,
+      street: 'Rua das Flores',
+      number: '123',
+      district: 'Centro',
+      city: 'Sabará',
+      state: 'MG',
+      card: false,
+      cardPriceCents: null,
+      productUrl: 'https://flora.test/produtos/arranjo'
+    });
+    assert.match(message, /Entrega no endereço:\nRua das Flores, 123\nCentro, Sabará\/MG/);
+    assert.doesNotMatch(message, /CEP:|undefined/);
+  }
+});
 test('Google identity gate requires verified allowlisted Google user info', async () => {
   const original = process.env.ADMIN_EMAILS;
   process.env.ADMIN_EMAILS = 'allowed@example.test';

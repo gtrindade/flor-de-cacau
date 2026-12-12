@@ -1,6 +1,16 @@
 # Validação da aplicação e implantação
 
-A validação mais recente ocorreu em 24 de novembro de 2026, pelo snapshot `20261124T133533Z-14960`. A release está publicada em `https://flordecacau.ddns.net`, com Node 24.22.3 em ARM64 e PostgreSQL 18.
+A validação mais recente ocorreu em 11 de dezembro de 2026. A release ativa é `20261212T011301Z-69865` (identificador em UTC), publicada em `https://flordecacau.ddns.net`.
+
+O CEP passou a ser opcional no pedido de entrega, com indicação no formulário. Quando preenchido, continua exigindo oito números, com ou sem hífen, e é formatado na mensagem. Quando ausente ou vazio, a linha do CEP é omitida. Rua/avenida, número, bairro, cidade e UF continuam obrigatórios.
+
+A atualização aprovou 175 cenários E2E nos cinco perfis, sem falhas nem retries, em 14,2 minutos; 14 testes unitários, 6 contratos OAuth e 14 testes dos scripts de implantação também passaram. TypeScript/Svelte e builds de produção passaram no Docker local e no Raspberry. Foram conferidos envio sem CEP pelo navegador, ausência/vazio/espaços na requisição direta, formato inválido, preenchimento válido, preservação dos campos após erro e troca de modalidade, e mensagem sem `CEP:` ou `undefined` quando vazio. Após o reinício E2E, os cinco rascunhos continuaram presentes. O ambiente local também foi atualizado e ficou saudável.
+
+Na versão publicada, os pedidos com CEP ausente, vazio e preenchido retornaram HTTP 303 com o endereço correto; CEP inválido e rua ausente retornaram HTTP 400. Os redirecionamentos para WhatsApp não foram seguidos e nenhuma conversa foi aberta. A comparação completa antes/depois confirmou os mesmos 18 produtos, 40 opções, 94 mídias, categorias e links antigos. Esta alteração não exigiu mudanças no schema.
+
+## Validação de 24 de novembro de 2026
+
+A validação de 24 de novembro de 2026 usou o snapshot `20261124T133533Z-14960`. Essa release foi publicada em `https://flordecacau.ddns.net`, com Node 24.22.3 em ARM64 e PostgreSQL 18.
 
 | Verificação                                     | Resultado                                                               |
 | ----------------------------------------------- | ----------------------------------------------------------------------- |

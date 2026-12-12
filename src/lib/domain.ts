@@ -164,10 +164,9 @@ export function buildWhatsAppMessage(input: {
   if (input.delivery === 'delivery') {
     lines.push('Entrega no endereço:', `${input.street}, ${input.number}`);
     if (input.complement?.trim()) lines.push(`Complemento: ${input.complement.trim()}`);
-    lines.push(
-      `${input.district}, ${input.city}/${input.state}`,
-      `CEP: ${input.postalCode?.replace(/^(\d{5})-?(\d{3})$/, '$1-$2')}`
-    );
+    lines.push(`${input.district}, ${input.city}/${input.state}`);
+    const postalCode = input.postalCode?.trim();
+    if (postalCode) lines.push(`CEP: ${postalCode.replace(/^(\d{5})-?(\d{3})$/, '$1-$2')}`);
     if (input.reference?.trim()) lines.push(`Ponto de referência: ${input.reference.trim()}`);
     lines.push('Taxa a combinar.');
   } else lines.push('Retirada na floricultura.');

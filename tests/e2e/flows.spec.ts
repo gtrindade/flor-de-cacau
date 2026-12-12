@@ -447,7 +447,9 @@ test('entrega, data, horário, cartão e subtotal vêm dos valores atuais do ser
   expect(text).toContain('Com amor, para você!');
   expect(text).toContain('154,90');
 });
-test('endereço preserva dados ao alternar modalidade e após erro do servidor', async ({ page }) => {
+test('endereço com CEP opcional preserva dados ao alternar modalidade e após erro do servidor', async ({
+  page
+}) => {
   await openOrder(page);
   await page.getByLabel('Entrega', { exact: true }).check();
   await fillAddress(page);
@@ -457,14 +459,13 @@ test('endereço preserva dados ao alternar modalidade e após erro do servidor',
   );
   await page.getByLabel('Entrega', { exact: true }).check();
   await expect(page.getByLabel('Rua ou avenida', { exact: true })).toHaveValue(testAddress.street);
-  await page.getByLabel('CEP', { exact: true }).fill('123');
+  await expect(page.getByLabel(/^CEP/)).toHaveJSProperty('required', false);
+  await page.getByLabel(/^CEP/).fill('123');
   await page.getByRole('button', { name: 'Continuar no WhatsApp' }).click();
   expect(
-    await page
-      .getByLabel('CEP', { exact: true })
-      .evaluate((el: HTMLInputElement) => el.validity.patternMismatch)
+    await page.getByLabel(/^CEP/).evaluate((el: HTMLInputElement) => el.validity.patternMismatch)
   ).toBe(true);
-  await page.getByLabel('CEP', { exact: true }).fill(testAddress.postalCode);
+  await page.getByLabel(/^CEP/).fill(testAddress.postalCode);
   const action = '**/produtos/rosas?*/solicitar';
   await page.route(action, async (route) => {
     const form = new URLSearchParams(route.request().postData()!);
@@ -486,10 +487,14 @@ test('endereço preserva dados ao alternar modalidade e após erro do servidor',
     testAddress.complement
   );
   await page.unroute(action);
+  await page.getByLabel(/^CEP/).fill('');
   await page.getByLabel('Complemento', { exact: false }).fill('');
   await page.getByLabel('Ponto de referência', { exact: false }).fill('');
   const text = await collectWhatsApp(page);
-  expect(text).toContain('CEP: 34590-290');
+  expect(text).toContain('Rua das Flores, 123-A');
+  expect(text).toContain('Centro, Sabará/MG');
+  expect(text).not.toContain('CEP:');
+  expect(text).not.toContain('undefined');
   expect(text).not.toContain('Complemento:');
   expect(text).not.toContain('Ponto de referência:');
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -577,13 +582,29 @@ test('servidor rejeita data passada e entrega sem local', async ({ request }) =>
     });
     expect(response.status()).toBe(400);
   }
-  for (const field of ['postalCode', 'street', 'number', 'district', 'city', 'state'] as const) {
+  for (const field of ['street', 'number', 'district', 'city', 'state'] as const) {
     const response = await request.post('/produtos/rosas?/solicitar', {
       form: { ...base, ...testAddress, delivery: 'delivery', [field]: ' ' },
       headers: { origin: process.env.BASE_URL!, accept: 'text/html' },
       maxRedirects: 0
     });
     expect(response.status(), `${field} é obrigatório`).toBe(400);
+  }
+  for (const postalCode of [undefined, '', '   ']) {
+    const form: Record<string, string> = { ...base, ...testAddress, delivery: 'delivery' };
+    if (postalCode === undefined) delete form.postalCode;
+    else form.postalCode = postalCode;
+    const response = await request.post('/produtos/rosas?/solicitar', {
+      form,
+      headers: { origin: process.env.BASE_URL!, accept: 'text/html' },
+      maxRedirects: 0
+    });
+    expect(response.status(), 'Entrega aceita sem CEP').toBe(303);
+    const message = new URL(response.headers().location!).searchParams.get('text')!;
+    expect(message).toContain('Rua das Flores, 123-A');
+    expect(message).toContain('Centro, Sabará/MG');
+    expect(message).not.toContain('CEP:');
+    expect(message).not.toContain('undefined');
   }
   for (const overrides of [
     { postalCode: 'abcde-fgh' },

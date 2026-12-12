@@ -166,7 +166,7 @@
           >
             <div class="field-pair">
               <div class="address-field">
-                <label for="postal-code">CEP</label><input
+                <label for="postal-code">CEP <span class="optional">Opcional</span></label><input
                   id="postal-code"
                   name="postalCode"
                   inputmode="numeric"
@@ -174,7 +174,6 @@
                   placeholder="00000-000"
                   pattern={'[0-9]{5}-?[0-9]{3}'}
                   maxlength="9"
-                  required
                   title="Informe 8 números, com ou sem hífen."
                   bind:value={fields.postalCode}
                 />

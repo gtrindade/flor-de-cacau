@@ -91,20 +91,12 @@ export const actions: Actions = {
     if (data.period === 'horario' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(data.time))
       return fail(400, { error: 'Informe o horário desejado.', values });
     if (data.delivery === 'delivery') {
-      if (
-        !data.postalCode ||
-        !data.street ||
-        !data.number ||
-        !data.district ||
-        !data.city ||
-        !data.state
-      )
+      if (!data.street || !data.number || !data.district || !data.city || !data.state)
         return fail(400, {
-          error:
-            'Preencha o endereço de entrega: CEP, rua/avenida, número, bairro, cidade e estado.',
+          error: 'Preencha o endereço de entrega: rua/avenida, número, bairro, cidade e estado.',
           values
         });
-      if (!/^\d{5}-?\d{3}$/.test(data.postalCode))
+      if (data.postalCode && !/^\d{5}-?\d{3}$/.test(data.postalCode))
         return fail(400, { error: 'Informe um CEP com 8 números, como 34590-290.', values });
       if (!brazilianStates.some((state) => state === data.state))
         return fail(400, { error: 'Selecione um estado válido.', values });

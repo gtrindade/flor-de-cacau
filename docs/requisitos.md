@@ -74,7 +74,7 @@ Criar um catálogo público da Floricultura Flor de Cacau, em Sabará, com admin
 
 - Botão no produto abre um formulário curto antes de encaminhar ao WhatsApp.
 - Informações previstas: produto e referência, data desejada ou “Ainda não sei”, período/horário ou “A combinar”, retirada ou entrega e observação opcional.
-- Para entrega, coletar CEP, rua/avenida, número (aceitando “s/n”), bairro, cidade e UF. Complemento e ponto de referência são opcionais. Os campos aparecem apenas para entrega, preservam os valores ao alternar a modalidade e são validados no servidor. A mensagem do WhatsApp inclui o endereço completo; retirada não inclui endereço.
+- Para entrega, exigir rua/avenida, número (aceitando “s/n”), bairro, cidade e UF. CEP, complemento e ponto de referência são opcionais. Validar o formato do CEP somente quando preenchido e omitir sua linha da mensagem quando estiver vazio. Os campos aparecem apenas para entrega, preservam os valores ao alternar a modalidade e são validados no servidor. A mensagem do WhatsApp inclui o endereço informado; retirada não inclui endereço.
 - Todos os links e solicitações abrem o WhatsApp em nova aba, preservando a aba do site. A mensagem vem preenchida e o cliente ainda precisa enviá-la. Se o navegador bloquear a abertura automática, oferecer um link manual para a conversa validada, também em nova aba.
 - A mensagem inclui a referência da variação e o preço público quando houver. No modo por foto, inclui também o nome da opção e um link direto para ela.
 - A busca do catálogo aceita nome e referência da variação (SKU), sem diferenciar maiúsculas de minúsculas, mantendo o filtro por categoria e a visibilidade pública dos produtos.
