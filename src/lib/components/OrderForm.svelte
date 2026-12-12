@@ -29,7 +29,7 @@
       complement: form?.values?.complement ?? '',
       district: form?.values?.district ?? '',
       city: form?.values?.city ?? '',
-      state: form?.values?.state ?? '',
+      state: form?.values?.state ?? 'MG',
       reference: form?.values?.reference ?? '',
       note: form?.values?.note ?? '',
       cardMessage: form?.values?.cardMessage ?? ''

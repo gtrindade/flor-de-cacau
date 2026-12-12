@@ -95,7 +95,7 @@ async function fillAddress(page: Page) {
     ['Ponto de referência', 'reference']
   ] as const)
     await page.getByLabel(label, { exact: false }).fill(testAddress[field]);
-  await page.getByLabel('Estado (UF)', { exact: true }).selectOption(testAddress.state);
+  await expect(page.getByLabel('Estado (UF)', { exact: true })).toHaveValue(testAddress.state);
 }
 async function collectWhatsApp(page: Page) {
   const originalURL = page.url();
@@ -453,6 +453,9 @@ test('endereço com CEP opcional preserva dados ao alternar modalidade e após e
   await openOrder(page);
   await page.getByLabel('Entrega', { exact: true }).check();
   await fillAddress(page);
+  const state = page.getByLabel('Estado (UF)', { exact: true });
+  await state.selectOption('SP');
+  await page.getByLabel('Cidade', { exact: true }).fill('Campinas');
   await page.getByLabel('Retirada na loja', { exact: true }).check();
   await expect(page.getByRole('group', { name: 'Endereço de entrega', exact: true })).toHaveCount(
     0
@@ -487,12 +490,13 @@ test('endereço com CEP opcional preserva dados ao alternar modalidade e após e
     testAddress.complement
   );
   await page.unroute(action);
+  await expect(state).toHaveValue('SP');
   await page.getByLabel(/^CEP/).fill('');
   await page.getByLabel('Complemento', { exact: false }).fill('');
   await page.getByLabel('Ponto de referência', { exact: false }).fill('');
   const text = await collectWhatsApp(page);
   expect(text).toContain('Rua das Flores, 123-A');
-  expect(text).toContain('Centro, Sabará/MG');
+  expect(text).toContain('Centro, Campinas/SP');
   expect(text).not.toContain('CEP:');
   expect(text).not.toContain('undefined');
   expect(text).not.toContain('Complemento:');
